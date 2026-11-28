@@ -1,0 +1,7 @@
+// rectangle.mj
+int width = 12;
+int height = 5;
+int area = width * height;
+int perimeter = 2 * (width + height);
+print(area);
+print(perimeter);

@@ -3,12 +3,14 @@ package com.deepu.minijava;
 import com.deepu.minijava.codegen.CodeGenerator;
 import com.deepu.minijava.codegen.Instruction;
 import com.deepu.minijava.diagnostics.CompileException;
+import com.deepu.minijava.diagnostics.VmException;
 import com.deepu.minijava.lexer.Lexer;
 import com.deepu.minijava.lexer.Token;
 import com.deepu.minijava.parser.Parser;
 import com.deepu.minijava.parser.ast.AstPrinter;
 import com.deepu.minijava.parser.ast.Program;
 import com.deepu.minijava.semantic.SemanticAnalyzer;
+import com.deepu.minijava.vm.MiniVM;
 
 import java.io.IOException;
 import java.io.PrintStream;
@@ -17,7 +19,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-/** Entry point: Source File -> Lexer -> Parser -> SemanticAnalyzer -> CodeGenerator -> (MiniVM in Sprint 4) */
+/** Entry point: Source File -> Lexer -> Parser -> SemanticAnalyzer -> CodeGenerator -> MiniVM -> Output */
 public class Main {
 
   private static final int EXIT_OK = 0;
@@ -95,10 +97,12 @@ public class Main {
         }
       }
 
-      // SPRINT 4: MiniVM is added here (and its VmException is caught below).
-      out.println("Compilation finished: " + code.size() + " instructions. (MiniVM is not built yet.)");
+      new MiniVM(code, out).run();
       return EXIT_OK;
     } catch (CompileException e) {
+      err.println(e.format());
+      return EXIT_ERROR;
+    } catch (VmException e) {
       err.println(e.format());
       return EXIT_ERROR;
     }
